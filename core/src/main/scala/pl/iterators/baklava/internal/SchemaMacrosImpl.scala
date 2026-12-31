@@ -7,11 +7,16 @@ import hearth.fp.effect.*
 // One expansion derives the whole case class tree; each nested case class becomes one cached lazy val, so a type
 // referenced from many fields is derived once. Nested types resolve in order: an instance already in scope, a built-in
 // wrapper (Option, List, ...) around a derived type, structural derivation, then any instance at all.
+@CrossMacroBundle
 private[baklava] trait SchemaMacrosImpl { this: MacroCommons =>
 
   import SchemaMacrosImpl.*
 
-  def deriveSchema[A: Type](self: Expr[SchemaDerivation], automatic: Boolean): Expr[Schema[A]] = {
+  def derived[A: Type](self: Expr[SchemaDerivation]): Expr[Schema[A]] = deriveSchema[A](self, automatic = false)
+
+  def autoDerived[A: Type](self: Expr[SchemaDerivation]): Expr[Schema[A]] = deriveSchema[A](self, automatic = true)
+
+  private def deriveSchema[A: Type](self: Expr[SchemaDerivation], automatic: Boolean): Expr[Schema[A]] = {
     val program: MIO[Expr[Schema[A]]] =
       if (automatic && NestedLookup.active) MIO.fail(Declined)
       else

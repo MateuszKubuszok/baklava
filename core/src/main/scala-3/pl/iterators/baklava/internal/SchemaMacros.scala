@@ -7,8 +7,8 @@ private[baklava] class SchemaMacros(q: Quotes) extends hearth.MacroCommonsScala3
 
 private[baklava] object SchemaMacros {
   def derived[T: Type](self: Expr[SchemaDerivation])(using q: Quotes): Expr[Schema[T]] =
-    new SchemaMacros(q).deriveSchema[T](self, automatic = false)
+    new SchemaMacros(q).derived[T](self)
 
   def autoDerived[T: Type](self: Expr[SchemaDerivation])(using q: Quotes): Expr[Schema[T]] =
-    new SchemaMacros(q).deriveSchema[T](self, automatic = true)
+    new SchemaMacros(q).autoDerived[T](self)
 }

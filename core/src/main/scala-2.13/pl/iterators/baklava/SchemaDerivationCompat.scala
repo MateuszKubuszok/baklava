@@ -1,7 +1,12 @@
 package pl.iterators.baklava
 
-trait SchemaDerivationCompat { this: SchemaDerivation =>
-  def derived[T]: Schema[T] = macro internal.SchemaMacros.derivedImpl[T]
+import hearth.{CrossMacro, CrossMacroBundle}
 
-  implicit def gen[T]: Schema[T] = macro internal.SchemaMacros.genImpl[T]
+// whitebox like magnolia: blackbox implicit macros fail when expanded inside another derivation's implicit search
+trait SchemaDerivationCompat { this: SchemaDerivation =>
+  @CrossMacro
+  def derived[T]: Schema[T] = CrossMacroBundle[internal.SchemaMacrosImpl].whitebox(_.derived[T](this))
+
+  @CrossMacro
+  implicit def gen[T]: Schema[T] = CrossMacroBundle[internal.SchemaMacrosImpl].whitebox(_.autoDerived[T](this))
 }

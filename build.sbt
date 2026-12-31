@@ -19,7 +19,8 @@ ThisBuild / publishTo          := {
   if (isSnapshot.value) Some("central-snapshots" at centralSnapshots)
   else localStaging.value
 }
-ThisBuild / tlMimaPreviousVersions     := Set.empty
+ThisBuild / tlMimaPreviousVersions := Set.empty
+ThisBuild / resolvers += "central-snapshots" at "https://central.sonatype.com/repository/maven-snapshots/"
 ThisBuild / githubWorkflowJavaVersions := Seq(JavaSpec.temurin("17"))
 
 // The gold files are checked byte-for-byte by ComprehensiveGoldSpec, but byte-identical output
@@ -119,7 +120,7 @@ val scalatestV     = "3.2.19"
 val munitV         = "1.2.4"
 val http4sV        = "0.23.33"
 val reflectionsV   = "0.10.2"
-val hearthV        = "0.4.7"
+val hearthV        = "0.4.7-142-g32ce8056-SNAPSHOT"
 
 val enumeratumV     = "1.9.6"
 val pekkoHttpJsonV  = "3.9.0"
@@ -136,8 +137,8 @@ lazy val core = project
   .settings(
     name := "baklava-core",
     perScalaVersionTestSources,
-    // Hearth's cross-quotes expand to code carrying @nowarn, which 2.13 flags when there is nothing to suppress
-    scalacOptions ++= (if (scalaVersion.value.startsWith("2.")) Seq("-Wconf:msg=@nowarn annotation does not suppress:s") else Nil),
+    // Scala 2 expands Hearth's @CrossMacroBundle / @CrossMacro with macro annotations
+    Compile / scalacOptions ++= (if (scalaVersion.value.startsWith("2.")) Seq("-Ymacro-annotations") else Nil),
     libraryDependencies ++=
       Seq(
         "org.reflections"                        % "reflections"           % reflectionsV,
